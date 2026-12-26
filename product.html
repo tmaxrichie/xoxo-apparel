@@ -59,16 +59,17 @@
 
 <footer id="foot"></footer>
 
+<script src="js/config.js"></script>
 <script src="js/main.js"></script>
 <script>
-{
+onReady(() => {
   shell("Shop");
   const view = document.getElementById("view");
   let size = null, qty = 1, color = null, p = null, shot = 0;
 
   function draw(){
     const cs = colorsOf(p), c = cs.find(x=>x.key===color);
-    const shots = NO_HOVER.includes(p.id) ? [photoIn(p,color)] : [photoIn(p,color), photo(p,true).replace('class="b','class="')];
+    const shots = !p.hover ? [photoIn(p,color)] : [photoIn(p,color), photo(p,true).replace('class="b','class="')];
     document.title = p.name + " · XOXO Apparel";
     view.innerHTML = `<div class="crumbs"><a href="index.html">Home</a> / <a href="shop.html#${p.cat}">${CATS[p.cat]}</a> / ${esc(p.name)}</div>
     <div class="pd">
@@ -117,7 +118,7 @@
   }
   window.addEventListener("hashchange", render);
   render();
-}
+});
 </script>
 </body>
 </html>

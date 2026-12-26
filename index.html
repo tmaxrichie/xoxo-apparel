@@ -196,9 +196,10 @@
 
 <footer id="foot"></footer>
 
+<script src="js/config.js"></script>
 <script src="js/main.js"></script>
 <script>
-{
+onReady(() => {
   shell("Home");
   document.getElementById("picks").innerHTML = [16,1,19,23,17,26,22,3].map(id=>card(byId(id))).join("");
   document.getElementById("bundles").innerHTML = [30,31,32,33].map(id=>card(byId(id))).join("");
@@ -230,7 +231,7 @@
     e.preventDefault(); e.target.reset();
     toast("Thanks! You're on the list.");
   });
-}
+});
 </script>
 </body>
 </html>

@@ -30,6 +30,7 @@ A responsive online store for **XOXO Apparel**, a unisex streetwear brand based 
 | FAQ | `faq.html` | Searchable questions on orders, delivery, returns and sizing |
 | Terms | `terms.html` | Terms and conditions |
 | Privacy | `privacy.html` | Privacy policy (Nigeria Data Protection Act 2023) |
+| Admin | `admin.html` | Owner login to manage orders, products, prices and settings |
 
 ## 3. Folder structure
 
@@ -40,7 +41,10 @@ xoxo/
 ├── css/
 │   └── style.css      → all design: colours, fonts, layout, mobile view
 ├── js/
-│   └── main.js        → product data, cart, header, footer, shared functions
+│   ├── main.js        → product data, cart, header, footer, shared functions
+│   └── config.js      → database connection (Supabase URL and key)
+├── admin.html         → owner's admin panel (orders, products, settings)
+├── supabase-setup.sql, supabase-products.sql → database setup
 └── img/               → product photos, colour photos and banners
 ```
 
@@ -51,12 +55,13 @@ xoxo/
 - **JavaScript (vanilla)** – products, cart, filters and checkout
 - **localStorage** – keeps the cart and wishlist saved in the browser
 - **WhatsApp click-to-chat link** – sends orders to the shop
+- **Supabase** – database that stores orders, and login for the admin
 - **Google Fonts** (Montserrat, Public Sans) and **Font Awesome** icons
 - **Netlify** – free hosting
 
 ## 5. How the main parts work
 
-**Products** – All products are stored in one list (`PRODUCTS` in `js/main.js`), each with a name, category, price, photo, colours, sizes and stock. Every page reads from this list, so a product is added or edited in one place.
+**Products** – Products are loaded from the database when a page opens (`loadCatalog` in `js/main.js`), each with a name, category, price, photos, colours, sizes and stock. If the database can't be reached, the site uses the last saved copy, or the built-in list in `main.js`, so the shop never goes blank.
 
 **Cart** – When a customer clicks *Add to Cart*, the item (product, colour, size and quantity) is saved in the browser's `localStorage`. The cart page reads it, calculates the subtotal, adds delivery and shows the total.
 
@@ -71,9 +76,43 @@ xoxo/
 
 Or visit the live site: https://xoxo-apparel.netlify.app
 
-## 7. Planned next stage
+## 7. Admin panel and database
 
-- User login and accounts
-- Admin panel to add products and manage orders
-- Database to store orders
+Products, prices, shop settings and orders are stored in a **database (Supabase)**. The shop owner logs in at **`/admin.html`**, which has three tabs.
+
+**Products**
+- Add, edit, hide or delete products
+- Change names, prices, sale prices, categories, labels (New, Hot, Sale…) and descriptions
+- Upload photos from the phone or laptop (they are resized automatically), one per colour, plus an optional second photo
+- Mark a whole product, or a single colour, as sold out
+- Changes show on the shop straight away
+
+**Settings**
+- Delivery fees for Benin City and outside Benin City
+- The WhatsApp number orders are sent to
+- The message in the top banner (e.g. a sale announcement)
+
+**Orders** – every order placed at checkout is also saved here. The owner can:
+
+- See all orders with customer details, items, sizes, colours and totals
+- Update each order's status: new → confirmed → paid → shipped → delivered (or cancelled)
+- Search orders and filter by status
+- See totals: orders, new orders, orders this month and sales
+- Message or call a customer in one click
+- Export orders to a spreadsheet (CSV)
+
+**Security:** shoppers can only read visible products and add orders. Only the logged-in admin can see orders or change products and settings (Supabase Row Level Security, see the two `.sql` files).
+
+### Setting up the database (one time)
+
+1. Create a free account at **supabase.com** and click **New project**.
+2. Open **SQL Editor → New query**, paste everything from `supabase-setup.sql` and press **Run**. Do the same with `supabase-products.sql`.
+3. Open **Authentication → Users → Add user**, and create the admin's email and password.
+4. Open **Authentication → Sign In / Providers** and turn **off** "Allow new users to sign up".
+5. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key into `js/config.js`.
+6. Upload the site again, log in at `/admin.html`, open **Products** and click **Copy the products into the database** once.
+
+## 8. Planned next stage
+
+- Customer accounts
 - Online card payment (Paystack or Flutterwave)

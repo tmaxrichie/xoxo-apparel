@@ -59,12 +59,13 @@
 
 <footer id="foot"></footer>
 
+<script src="js/config.js"></script>
 <script src="js/main.js"></script>
 <script>
-{
+onReady(() => {
   shell("Cart");
   const view = document.getElementById("view");
-  const WA = "2347015225623", FEES = {benin:3000, other:5000}, AREA = {benin:"Benin City", other:"Outside Benin City"};
+  const WA = SETTINGS.whatsapp, FEES = {benin:SETTINGS.feeBenin, other:SETTINGS.feeOther}, AREA = {benin:"Benin City", other:"Outside Benin City"};
   let area = "benin";
   const fee = sub => FEES[area];
   const feeText = sub => naira(fee(sub));
@@ -89,7 +90,7 @@
         <h3>Order Summary</h3>
         <div class="row"><span>Subtotal</span><span>${naira(sub)}</span></div>
         <label class="area">Deliver to
-          <select id="area"><option value="benin"${area==="benin"?" selected":""}>Benin City (₦3,000)</option><option value="other"${area==="other"?" selected":""}>Outside Benin City (₦5,000)</option></select></label>
+          <select id="area"><option value="benin"${area==="benin"?" selected":""}>Benin City (${naira(FEES.benin)})</option><option value="other"${area==="other"?" selected":""}>Outside Benin City (${naira(FEES.other)})</option></select></label>
         <div class="row"><span>Delivery</span><span>${feeText(sub)}</span></div>
         <div class="row total"><span>Total</span><span>${naira(sub+fee(sub))}</span></div>
         <button class="btn arrow" id="checkout">Checkout</button>
@@ -113,7 +114,7 @@
   /* Checkout: collect delivery details, then send the order to the shop on WhatsApp */
   document.body.insertAdjacentHTML("beforeend", `<div class="co-back" id="co" hidden><form class="co" id="coForm" novalidate>
     <button type="button" class="co-x" id="coX" aria-label="Close">×</button>
-    <h2>Checkout</h2><p class="co-fee"><i class="fa-solid fa-truck-fast"></i> Delivery: <b>₦3,000</b> in Benin City · <b>₦5,000</b> outside Benin City</p><p class="co-sub">Fill in your details. Your order will open in WhatsApp so you can send it to us. We reply with payment details to confirm it.</p>
+    <h2>Checkout</h2><p class="co-fee"><i class="fa-solid fa-truck-fast"></i> Delivery: <b>${naira(FEES.benin)}</b> in Benin City · <b>${naira(FEES.other)}</b> outside Benin City</p><p class="co-sub">Fill in your details. Your order will open in WhatsApp so you can send it to us. We reply with payment details to confirm it.</p>
     <label>Full name<input name="name" required autocomplete="name"></label>
     <label>Phone number<input name="phone" required type="tel" autocomplete="tel" placeholder="080..."></label>
     <label>Delivery address<textarea name="addr" required rows="2" autocomplete="street-address"></textarea></label>
@@ -123,6 +124,15 @@
     <button class="btn wa" type="submit"><i class="fa-brands fa-whatsapp"></i> Send order on WhatsApp</button>
   </form></div>`);
   const co = document.getElementById("co"), form = document.getElementById("coForm");
+  /* Save the order to the database (if connected). keepalive lets it finish even as WhatsApp opens. */
+  function saveOrder(order){
+    if(typeof SUPABASE_URL === "undefined" || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    try{
+      fetch(`${SUPABASE_URL}/rest/v1/orders`, { method:"POST", keepalive:true,
+        headers:{ apikey:SUPABASE_ANON_KEY, "Content-Type":"application/json", Prefer:"return=minimal" },
+        body: JSON.stringify(order) }).catch(()=>{});
+    }catch(e){}
+  }
   function openCheckout(){
     const items = Cart.get().filter(i => byId(i.id)); if(!items.length) return;
     const sub = items.reduce((s,i)=>s + byId(i.id).price*i.qty, 0);
@@ -138,7 +148,7 @@
     if(bad.length){ bad[0].focus(); toast("Please fill in the highlighted fields."); return; }
     const items = Cart.get().filter(i => byId(i.id));
     const sub = items.reduce((s,i)=>s + byId(i.id).price*i.qty, 0), f = fee(sub);
-    const ref = "XO" + Date.now().toString().slice(-6);
+    const ref = "XO" + Date.now().toString().slice(-6) + Math.random().toString(36).slice(2,4).toUpperCase();
     const lines = items.map((i,n) => { const p = byId(i.id);
       return `${n+1}. ${p.name}${i.color&&COLORS[i.color]?" – "+COLORS[i.color][0]:""}${i.size?" – Size "+i.size:""} x${i.qty} = ${naira(p.price*i.qty)}`; });
     const v = k => form[k].value.trim();
@@ -146,6 +156,9 @@
       `Subtotal: ${naira(sub)}`, `Delivery: ${naira(f)} (${AREA[area]})`,
       `Total: ${naira(sub+f)}`, ``,
       `Name: ${v("name")}`, `Phone: ${v("phone")}`, `Address: ${v("addr")}, ${v("city")}`, ...(v("note")?[`Note: ${v("note")}`]:[])].join("\n");
+    saveOrder({ ref, name:v("name"), phone:v("phone"), address:v("addr"), city:v("city"), note:v("note")||null, area:AREA[area],
+      items: items.map(i => { const p = byId(i.id); return { id:p.id, name:p.name, color:i.color&&COLORS[i.color]?COLORS[i.color][0]:null, size:i.size||null, qty:i.qty, price:p.price }; }),
+      subtotal:sub, delivery:f, total:sub+f });
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank");
     co.hidden = true; Cart.set([]);
     view.innerHTML = `<div class="empty"><h2>Order ${ref} is ready to send</h2><p>WhatsApp has opened with your order. Press send there, and we'll reply with payment details to confirm it.</p>
@@ -153,7 +166,7 @@
   });
   render();
   if(location.hash === "#checkout") setTimeout(openCheckout, 50);
-}
+});
 </script>
 </body>
 </html>

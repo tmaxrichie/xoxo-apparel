@@ -57,9 +57,10 @@
 
 <footer id="foot"></footer>
 
+<script src="js/config.js"></script>
 <script src="js/main.js"></script>
 <script>
-{
+onReady(() => {
   shell("Shop");
   const filters = document.getElementById("filters"), grid = document.getElementById("grid"), sort = document.getElementById("sort");
   const all = [["all","All"], ["new","New in"], ...Object.entries(CATS), ["sale","On sale"]];
@@ -82,7 +83,7 @@
   sort.addEventListener("change", render);
   window.addEventListener("hashchange", render);
   render();
-}
+});
 </script>
 </body>
 </html>

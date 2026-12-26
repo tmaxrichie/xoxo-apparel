@@ -1,5 +1,7 @@
-/* XOXO Apparel – shared data and helpers (stage 1: front-end only) */
-const PRODUCTS = [
+/* XOXO Apparel – shared data and helpers.
+   BUILTIN_PRODUCTS is the starting catalogue. Once the database is connected, products, prices and
+   shop settings are loaded from it instead (see loadCatalog below), and edited on admin.html. */
+const BUILTIN_PRODUCTS = [
   {id:1,  name:"Monogram Heavy Hoodie", cat:"hoodies", price:38000, type:"hoodie", col:"#111", tag:"Hot", sized:true, rating:5,
    desc:"Heavyweight brushed fleece with a dropped shoulder and an embroidered XO mark on the chest."},
   {id:2,  name:"Essential Boxy Tee", cat:"tees", price:15000, type:"tee", col:"#f7f7f7", tag:"New", sized:true,
@@ -110,7 +112,7 @@ const PRODUCTS = [
 const CATS = {hoodies:"Hoodies", sneakers:"Sneakers", tees:"T-shirts", polos:"Polo shirts", cargo:"Cargo pants", sweatpants:"Sweatpants", outerwear:"Outerwear", bags:"Bags", accessories:"Accessories", gifts:"Gift bundles"};
 const SIZES = ["XS","S","M","L","XL","XXL","XXXL","4XL","5XL"];
 const SHOE_SIZES = ["38","39","40","41","42","43","44","45","46"];
-const sizesOf = p => p.sizes === "shoe" ? SHOE_SIZES : SIZES;
+const sizesOf = p => p.sizes === "shoe" || p.shoe ? SHOE_SIZES : SIZES;
 
 /* Colour options: four per product. The first colour is the one in the photo. */
 const COLORS = {black:["Black","#151515"], cream:["Cream","#E9DEC8"], grey:["Heather grey","#B3B3B3"], forest:["Forest green","#145A3A"],
@@ -125,14 +127,14 @@ const PRODUCT_COLORS = {1:["black"], 2:["white"], 3:["charcoal"],
   36:["black","white","gold","pink","burgundy","royal"], 37:["charcoal","royal","red","grey","olive"], 38:["royal"], 39:["brown"], 40:["pink"], 41:["purple","mustard"], 42:["royal"], 43:["burgundy"], 44:["forest"],
   45:["burgundy"], 46:["navy"], 47:["mustard"], 48:["olive"], 49:["cream"], 50:["burgundy"], 51:["navy"], 52:["pink"], 53:["olive"]};
 /* Photo for a colour: the first colour is the original photo, the others live in img/c/ */
-function colorSrc(p, key){ const list = PRODUCT_COLORS[p.id]||[]; return !key || key===list[0] || !list.includes(key) ? `img/p${p.id}.jpg` : `img/c/p${p.id}-${key}.jpg`; }
-function photoIn(p, key){ return `<img src="${colorSrc(p,key)}" alt="${esc(p.name)}${key?` in ${COLORS[key][0].toLowerCase()}`:""}"${p.id===15?' class="fit"':""}>`; }
+function colorSrc(p, key){ const c = (p.colors||[]).find(c => c.key === key); return c && c.img ? c.img : p.img; }
+const colorInfo = k => COLORS[k] || [k ? k[0].toUpperCase()+k.slice(1) : "Colour", "#cccccc"];
+function photoIn(p, key){ return `<img src="${esc(colorSrc(p,key))}" alt="${esc(p.name)}${key?` in ${colorInfo(key)[0].toLowerCase()}`:""}"${p.id===15?' class="fit"':""}>`; }
 /* Units in stock for each colour (stage 2 reads these from the database) */
 function colorsOf(p){
-  return (PRODUCT_COLORS[p.id]||["black"]).map((k,i)=>{
-    let stock = p.out ? 0 : [18,7,3,12,0][(i+p.id)%5];
-    if(i===0 && !p.out && stock===0) stock = 9;
-    return {key:k, name:COLORS[k][0], hex:COLORS[k][1], stock};
+  return (p.colors && p.colors.length ? p.colors : [{key:"black"}]).map(c => {
+    const stock = p.out || c.out ? 0 : (c.stock ?? 12);
+    return {key:c.key, name:colorInfo(c.key)[0], hex:colorInfo(c.key)[1], stock};
   });
 }
 function stockText(n){ return n===0 ? "Sold out" : n<=5 ? `Only ${n} left` : "In stock"; }
@@ -168,9 +170,52 @@ function art(type, col, back, ground){
 
 /* Product photos: img/p<id>.jpg (front) and img/p<id>b.jpg (hover). Products without a hover photo skip the swap. */
 const NO_HOVER = Array.from({length:60},(_,i)=>i+1).filter(i=>i>15||i===5||i===10); const _unused = [5,10,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35];
+
+/* Turn a built-in product into the same shape the database uses */
+function fromBuiltin(p){
+  const keys = PRODUCT_COLORS[p.id] || ["black"], img = `img/p${p.id}.jpg`;
+  return { ...p, img, hover: NO_HOVER.includes(p.id) ? null : `img/p${p.id}b.jpg`,
+    colors: keys.map((k,i) => { let st = p.out ? 0 : [18,7,3,12,0][(i+p.id)%5]; if(i===0 && st===0) st = 9;
+      return { key:k, img: i ? `img/c/p${p.id}-${k}.jpg` : img, out: st===0 }; }) };
+}
+function fromDb(r){
+  return { id:+r.id, name:r.name, cat:r.cat, price:r.price, was:r.was||null, tag:r.tag||"", desc:r.description||"",
+    sized:r.sized, sizes:r.shoe ? "shoe" : null, out:r.sold_out, hidden:r.hidden, img:r.img, hover:r.hover||null,
+    colors:(r.colors && r.colors.length ? r.colors : [{key:"black", img:r.img}]), type:"tee", col:"#111" };
+}
+let PRODUCTS = BUILTIN_PRODUCTS.map(fromBuiltin);
+
+/* Shop settings (changed on admin.html → Settings) */
+const SETTINGS = { whatsapp:"2347015225623", whatsappDisplay:"0701 522 5623", feeBenin:3000, feeOther:5000, announcement:"" };
+
+/* Load products and settings from the database. Falls back to the last saved copy, then to the built-in list. */
+const CATALOG_CACHE = "xoxo-catalog-v1";
+function dbReady(){ return typeof SUPABASE_URL !== "undefined" && SUPABASE_URL && SUPABASE_ANON_KEY; }
+function applyCatalog(d){
+  if(d && d.products && d.products.length) PRODUCTS = d.products.filter(r => !r.hidden).map(fromDb);
+  if(d && d.settings) Object.assign(SETTINGS, d.settings);
+}
+async function loadCatalog(){
+  const h = { apikey:SUPABASE_ANON_KEY }, ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
+  try{
+    const [pr, st] = await Promise.all([
+      fetch(`${SUPABASE_URL}/rest/v1/products?select=*&order=sort.asc,id.asc`, { headers:h, signal:ctl.signal }),
+      fetch(`${SUPABASE_URL}/rest/v1/settings?select=value&key=eq.site`, { headers:h, signal:ctl.signal }) ]);
+    if(!pr.ok) throw new Error("products " + pr.status);
+    const d = { products: await pr.json(), settings: st.ok ? ((await st.json())[0]||{}).value : null };
+    applyCatalog(d); try{ localStorage.setItem(CATALOG_CACHE, JSON.stringify(d)); }catch(e){}
+  }catch(e){ try{ applyCatalog(JSON.parse(localStorage.getItem(CATALOG_CACHE))); }catch(_){} }
+  finally{ clearTimeout(t); }
+}
+/* Pages run their code through onReady, so it uses the latest products and prices */
+function onReady(fn){
+  if(!dbReady()) return fn();
+  document.documentElement.classList.add("loading");
+  loadCatalog().then(() => { document.documentElement.classList.remove("loading"); fn(); });
+}
 function photo(p, back){
   const fit = p.id===15 ? ' fit' : '';
-  return `<img src="img/p${p.id}${back?"b":""}.jpg" alt="${esc(p.name)}${back?" (another view)":""}" class="${back?"b":""}${fit}">`;
+  return `<img src="${esc(back ? p.hover : p.img)}" alt="${esc(p.name)}${back?" (another view)":""}" class="${back?"b":""}${fit}">`;
 }
 function priceHtml(p){
   return p.was ? `<p class="price on-sale"><s>${naira(p.was)}</s><span>${naira(p.price)}</span></p>` : `<p class="price">${naira(p.price)}</p>`;
@@ -184,7 +229,7 @@ const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function card(p){
   const href = `product.html#p${p.id}`;
   return `<div class="card">
-    <div class="pic">${badge(p)}<button class="heart" data-wish="${p.id}" aria-label="Save ${esc(p.name)}">${HEART}</button><a href="${href}" aria-label="${esc(p.name)}">${photo(p)}${NO_HOVER.includes(p.id)?"":photo(p,true)}</a>
+    <div class="pic">${badge(p)}<button class="heart" data-wish="${p.id}" aria-label="Save ${esc(p.name)}">${HEART}</button><a href="${href}" aria-label="${esc(p.name)}">${photo(p)}${p.hover?photo(p,true):""}</a>
       <button class="qv" data-qv="${p.id}">Quick view</button></div>
     <h3><a href="${href}">${esc(p.name)}</a></h3>
     ${priceHtml(p)}
@@ -258,8 +303,8 @@ function shell(active){
     ["Bags and shoes", ["bags","sneakers"]], ["Accessories", ["accessories"]], ["Gifting", ["gifts"]]
   ];
   const top = $("#top");
-  document.body.insertAdjacentHTML("beforeend", `<a class="wa-float" href="https://wa.me/2347015225623" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>`);
-  top.insertAdjacentHTML("beforebegin", `<div class="announce">Delivery: ₦3,000 in Benin City<span>|</span>₦5,000 outside Benin City</div>`);
+  document.body.insertAdjacentHTML("beforeend", `<a class="wa-float" href="https://wa.me/${SETTINGS.whatsapp}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>`);
+  top.insertAdjacentHTML("beforebegin", `<div class="announce">${SETTINGS.announcement ? esc(SETTINGS.announcement) : `Delivery: ${naira(SETTINGS.feeBenin)} in Benin City<span>|</span>${naira(SETTINGS.feeOther)} outside Benin City`}</div>`);
   top.innerHTML = `<div class="wrap bar">
     <div class="burger-cell"><button class="burger" id="burger" aria-label="Menu">☰</button></div>
     <a class="logo" href="index.html"><b>XOXO</b><small>APPAREL</small></a>
@@ -290,7 +335,7 @@ function shell(active){
       <div><h4>Company</h4><a href="about.html">About us</a><a href="index.html#gifting">Corporate gifting</a><a href="index.html#reviews">Customer reviews</a><a href="index.html#join">Newsletter</a><a href="faq.html">FAQs</a></div>
       <div><h4>Help and support</h4><a href="faq.html#contact">Contact us</a><a href="faq.html">FAQs</a><a href="faq.html#sizing">Size guide</a><a href="faq.html#delivery">Delivery</a><a href="faq.html#returns">Returns and exchanges</a></div>
       <div><h4>Information</h4><a href="terms.html">Terms and conditions</a><a href="privacy.html">Privacy policy</a><a href="cart.html">Your cart</a><a href="shop.html">Shop all</a></div>
-      <div id="contact"><h4>Contact</h4><p>Mon–Sat, 9am–6pm<br>WhatsApp: <a href="https://wa.me/2347015225623" target="_blank" rel="noopener">0701 522 5623</a><br>hello@xoxoapparel.com</p></div>
+      <div id="contact"><h4>Contact</h4><p>Mon–Sat, 9am–6pm<br>WhatsApp: <a href="https://wa.me/${SETTINGS.whatsapp}" target="_blank" rel="noopener">${esc(SETTINGS.whatsappDisplay)}</a><br>hello@xoxoapparel.com</p></div>
     </div>
     <div class="fsec"><h4>We accept</h4>
       <div class="pay">
@@ -304,7 +349,7 @@ function shell(active){
         <span style="color:#145A3A">Bank transfer</span>
         <span style="color:#2e6b3a">USSD</span>
       </div></div>
-    <div class="fbase"><p>© ${new Date().getFullYear()} XOXO Apparel</p><p><i class="fa-solid fa-truck-fast"></i> Delivery: ₦3,000 within Benin City · ₦5,000 outside Benin City</p></div>
+    <div class="fbase"><p>© ${new Date().getFullYear()} XOXO Apparel</p><p><i class="fa-solid fa-truck-fast"></i> Delivery: ${naira(SETTINGS.feeBenin)} within Benin City · ${naira(SETTINGS.feeOther)} outside Benin City</p></div>
   </div>`;
   document.body.insertAdjacentHTML("beforeend", `<div class="scrim"></div>
     <aside class="drawer" aria-label="Cart"><header><h3 style="font-size:22px">Your cart</h3><button class="x" aria-label="Close">×</button></header>

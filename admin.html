@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · XOXO Apparel</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<style>
+body{background:#f4f5f2}
+.adm-top{background:var(--deep);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px}
+.adm-top .logo b{color:#fff}.adm-top .logo small{color:var(--sage)}
+.adm-top .who{margin-left:auto;font-size:14px;opacity:.85}
+.adm-top button{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.adm-wrap{max-width:1200px;margin:0 auto;padding:24px}
+.login{max-width:400px;margin:70px auto;background:#fff;border-radius:20px;padding:32px 28px;box-shadow:0 10px 40px rgba(0,0,0,.08);display:grid;gap:14px}
+.login h1{margin:0;font-size:26px}.login p{margin:0;color:#666;font-size:14px}
+.login label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--deep)}
+.login input,.tools input,.tools select,.st{font:inherit;padding:10px 12px;border:1px solid #d6d6d6;border-radius:10px;background:#fff}
+.msg{font-size:14px;color:#b42318;min-height:1em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{background:#fff;border-radius:16px;padding:18px;border:1px solid var(--line)}
+.stat span{font-size:13px;color:#666}.stat b{display:block;font-family:var(--head);font-size:26px;color:var(--deep);margin-top:6px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input{flex:1;min-width:200px}
+.tbl{background:#fff;border-radius:16px;border:1px solid var(--line);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:#555;background:#fafaf8;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:#fbfcf9}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;text-transform:capitalize}
+.s-new{background:#fff4d6;color:#8a5a00}.s-confirmed{background:#e3efff;color:#1d4ed8}.s-paid{background:#dff5e7;color:#0f6b3a}
+.s-shipped{background:#efe6ff;color:#6b2fd0}.s-delivered{background:#d6f0e0;color:#085c32}.s-cancelled{background:#f2f2f2;color:#777}
+.detail td{background:#fbfbf8}
+.det{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.det ul{margin:0;padding-left:18px}.det li{margin:4px 0}
+.det .acts{display:grid;gap:10px;align-content:start}
+.det .btn{justify-content:center}
+.empty-adm{padding:40px;text-align:center;color:#777}
+.note{background:#fff8e6;border:1px solid #f1dfaa;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+.tabsA{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tabsA button{font:inherit;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--deep)}
+.tabsA button.on{background:var(--forest);color:#fff;border-color:var(--forest)}
+.thumb{width:52px;height:64px;object-fit:cover;border-radius:8px;background:#eee;display:block}
+.tag-off{color:#999}
+.pform{position:fixed;inset:0;background:rgba(7,61,43,.45);z-index:80;display:grid;place-items:center;padding:16px}
+.pform[hidden]{display:none}
+.pform form{background:#fff;border-radius:20px;width:min(760px,100%);max-height:92vh;overflow:auto;padding:26px 24px;display:grid;gap:14px;position:relative}
+.pform h2{margin:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pform label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--deep)}
+.pform input,.pform select,.pform textarea,.sform input{font:inherit;font-weight:400;padding:10px 12px;border:1px solid #d6d6d6;border-radius:10px;background:#fff}
+.pform .chk{display:flex;gap:8px;align-items:center;font-weight:500}
+.pform .chk input{width:18px;height:18px}
+.photoBox{display:flex;gap:12px;align-items:center}
+.photoBox img{width:80px;height:100px;object-fit:cover;border-radius:10px;background:#eee}
+.crow{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px}
+.crow img{width:44px;height:55px;object-fit:cover;border-radius:6px;background:#eee}
+.crow .sw2{width:22px;height:22px;border-radius:50%;border:1px solid #ccc}
+.mini{font:inherit;font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid #ccc;background:#fff;cursor:pointer}
+.mini.red{color:#b42318;border-color:#f1b8b0}
+.hint{font-size:13px;color:#666;font-weight:400}
+.sform{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:14px;max-width:620px}
+.sform label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--deep)}
+.xbtn{position:absolute;right:14px;top:10px;border:0;background:none;font-size:28px;cursor:pointer;color:#555}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.crow{grid-template-columns:auto 1fr auto}}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.det{grid-template-columns:1fr}.hide-m{display:none}}
+</style>
+</head>
+<body>
+<header class="adm-top"><a class="logo" href="index.html"><b>XOXO</b><small>APPAREL</small></a><span>Admin</span>
+  <span class="who" id="who"></span><button id="out" hidden>Log out</button></header>
+<main class="adm-wrap" id="app"></main>
+
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+<script>
+(() => {
+  const app = document.getElementById("app");
+  const N = n => "₦" + Number(n||0).toLocaleString("en-NG");
+  const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const STATUSES = ["new","confirmed","paid","shipped","delivered","cancelled"];
+  const TAGS = ["", "New", "Hot", "Limited", "Sale", "Bundle", "Sold out"];
+  const ready = dbReady();
+  let session = null, tab = "orders", view = null;
+  let orders = [], filter = "all", q = "", open = null;
+  let prods = [], pq = "", pcat = "all";
+  try { session = JSON.parse(sessionStorage.getItem("xoxo-admin") || "null"); } catch(e) {}
+
+  /* ---------- connection helpers ---------- */
+  async function api(path, opts = {}){
+    const res = await fetch(SUPABASE_URL + path, { ...opts, headers:{ apikey:SUPABASE_ANON_KEY,
+      ...(session ? { Authorization:`Bearer ${session.access_token}` } : {}), "Content-Type":"application/json", ...(opts.headers||{}) } });
+    if(res.status === 401){ logout("Your session has expired. Please log in again."); throw new Error("expired"); }
+    const data = res.status === 204 ? null : await res.json().catch(() => null);
+    if(!res.ok) throw new Error((data && (data.error_description || data.msg || data.message || data.error)) || "Request failed");
+    return data;
+  }
+  /* Shrink a photo in the browser, then upload it to Supabase Storage and return its public link */
+  async function upload(file){
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1000 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width*scale); c.height = Math.round(bmp.height*scale);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+    const name = `p-${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/products/${name}`, { method:"POST",
+      headers:{ apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${session.access_token}`, "Content-Type":"image/jpeg", "x-upsert":"true" }, body:blob });
+    if(res.status === 401){ logout("Your session has expired. Please log in again."); throw new Error("expired"); }
+    if(!res.ok){ const d = await res.json().catch(()=>({})); throw new Error(d.message || d.error || "Upload failed"); }
+    return `${SUPABASE_URL}/storage/v1/object/public/products/${name}`;
+  }
+  function toast(t){ let el = document.querySelector(".toast"); if(!el){ el = document.createElement("div"); el.className = "toast"; document.body.appendChild(el); }
+    el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2800); }
+
+  /* ---------- login ---------- */
+  function showLogin(msg = ""){
+    document.getElementById("out").hidden = true; document.getElementById("who").textContent = "";
+    app.innerHTML = `<form class="login" id="lf">
+      <h1>Admin login</h1><p>Sign in to manage XOXO Apparel orders, products and settings.</p>
+      ${ready ? "" : `<div class="note">The database is not connected yet. Add the Supabase URL and key to <b>js/config.js</b>.</div>`}
+      <label>Email<input name="email" type="email" required autocomplete="username"></label>
+      <label>Password<input name="pw" type="password" required autocomplete="current-password"></label>
+      <div class="msg" id="lmsg">${E(msg)}</div>
+      <button class="btn" type="submit" ${ready ? "" : "disabled"}>Log in</button></form>`;
+    document.getElementById("lf").onsubmit = async e => {
+      e.preventDefault(); const f = e.target, m = document.getElementById("lmsg"); m.textContent = "Signing in…";
+      try{
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, { method:"POST",
+          headers:{ apikey:SUPABASE_ANON_KEY, "Content-Type":"application/json" },
+          body: JSON.stringify({ email:f.email.value.trim(), password:f.pw.value }) });
+        const d = await res.json();
+        if(!res.ok) throw new Error(d.error_description || d.msg || "Wrong email or password");
+        session = { access_token:d.access_token, email:d.user && d.user.email };
+        sessionStorage.setItem("xoxo-admin", JSON.stringify(session)); start();
+      }catch(err){ m.textContent = err.message === "Failed to fetch" ? "Can't reach the database. Check your internet." : err.message; }
+    };
+  }
+  function logout(msg){ session = null; sessionStorage.removeItem("xoxo-admin"); showLogin(msg); }
+  document.getElementById("out").onclick = () => logout();
+
+  /* ---------- tabs ---------- */
+  function start(){
+    document.getElementById("out").hidden = false; document.getElementById("who").textContent = session.email || "";
+    app.innerHTML = `<nav class="tabsA">${[["orders","Orders"],["products","Products"],["settings","Settings"]].map(([k,l]) =>
+      `<button data-tab="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}</nav><div id="view"></div>`;
+    view = document.getElementById("view");
+    app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; start(); });
+    ({orders:loadOrders, products:loadProducts, settings:loadSettings})[tab]();
+  }
+
+  /* ---------- ORDERS ---------- */
+  async function loadOrders(){
+    view.innerHTML = `<p>Loading orders…</p>`;
+    try{ orders = await api("/rest/v1/orders?select=*&order=created_at.desc"); drawOrders(); }
+    catch(err){ if(err.message !== "expired") view.innerHTML = `<div class="note">Couldn't load orders: ${E(err.message)}</div>`; }
+  }
+  function drawOrders(){
+    const live = orders.filter(o => o.status !== "cancelled");
+    const sales = orders.filter(o => ["paid","shipped","delivered"].includes(o.status)).reduce((s,o) => s + o.total, 0);
+    const now = new Date(), month = orders.filter(o => { const d = new Date(o.created_at); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear() && o.status!=="cancelled"; });
+    const ql = q.toLowerCase();
+    const list = orders.filter(o => (filter === "all" || o.status === filter) && (!ql || [o.ref,o.name,o.phone,o.city].join(" ").toLowerCase().includes(ql)));
+    view.innerHTML = `
+      <div class="stats">
+        <div class="stat"><span>Total orders</span><b>${live.length}</b></div>
+        <div class="stat"><span>New, awaiting action</span><b>${orders.filter(o=>o.status==="new").length}</b></div>
+        <div class="stat"><span>Orders this month</span><b>${month.length}</b></div>
+        <div class="stat"><span>Sales (paid and after)</span><b>${N(sales)}</b></div>
+      </div>
+      <div class="tools">
+        <input id="q" placeholder="Search by order ref, name, phone or city" value="${E(q)}">
+        <select id="f"><option value="all">All statuses</option>${STATUSES.map(s=>`<option value="${s}"${filter===s?" selected":""}>${s[0].toUpperCase()+s.slice(1)}</option>`).join("")}</select>
+        <button class="btn ghost" id="rf"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        <button class="btn ghost" id="csv"><i class="fa-solid fa-download"></i> Export CSV</button>
+      </div>
+      <div class="tbl">${list.length ? `<table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th class="hide-m">Delivery</th><th>Total</th><th>Status</th></tr></thead><tbody>
+        ${list.map(o => `<tr class="row" data-id="${o.id}"><td><b>${E(o.ref)}</b></td><td>${new Date(o.created_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</td>
+          <td>${E(o.name)}<br><small>${E(o.phone)}</small></td><td class="hide-m">${E(o.area)}</td><td>${N(o.total)}</td>
+          <td><span class="pill s-${o.status}">${o.status}</span></td></tr>${open === o.id ? orderDetail(o) : ""}`).join("")}</tbody></table>`
+        : `<div class="empty-adm">${orders.length ? "No orders match this search." : "No orders yet. They'll appear here when customers check out."}</div>`}</div>`;
+    const qi = document.getElementById("q");
+    qi.oninput = e => { q = e.target.value; const pos = e.target.selectionStart; drawOrders(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(pos,pos); };
+    document.getElementById("f").onchange = e => { filter = e.target.value; drawOrders(); };
+    document.getElementById("rf").onclick = loadOrders;
+    document.getElementById("csv").onclick = () => exportCsv(list);
+    view.querySelectorAll("tr.row").forEach(r => r.onclick = () => { open = open === r.dataset.id ? null : r.dataset.id; drawOrders(); });
+    view.querySelectorAll("select.st").forEach(s => s.onchange = async () => {
+      const id = s.dataset.id, status = s.value; s.disabled = true;
+      try{ await api(`/rest/v1/orders?id=eq.${id}`, { method:"PATCH", headers:{ Prefer:"return=minimal" }, body: JSON.stringify({ status }) });
+        orders.find(o => o.id === id).status = status; drawOrders(); toast(`Order marked as ${status}.`); }
+      catch(err){ s.disabled = false; if(err.message !== "expired") toast("Couldn't update: " + err.message); }
+    });
+  }
+  function orderDetail(o){
+    const phone = String(o.phone).replace(/\D/g,"").replace(/^0/,"234");
+    return `<tr class="detail"><td colspan="6"><div class="det">
+      <div><b>Items</b><ul>${(o.items||[]).map(i => `<li>${E(i.name)}${i.color?" · "+E(i.color):""}${i.size?" · Size "+E(i.size):""} × ${i.qty} — ${N(i.price*i.qty)}</li>`).join("")}</ul>
+        <p>Subtotal ${N(o.subtotal)} · Delivery ${N(o.delivery)} (${E(o.area)}) · <b>Total ${N(o.total)}</b></p>
+        <p><b>Deliver to:</b> ${E(o.address)}, ${E(o.city)}${o.note ? `<br><b>Note:</b> ${E(o.note)}` : ""}</p></div>
+      <div class="acts"><label><b>Status</b><br><select class="st" data-id="${o.id}">${STATUSES.map(s=>`<option value="${s}"${o.status===s?" selected":""}>${s[0].toUpperCase()+s.slice(1)}</option>`).join("")}</select></label>
+        <a class="btn wa" href="https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${o.name}, thank you for your XOXO Apparel order ${o.ref}.`)}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Message customer</a>
+        <a class="btn ghost" href="tel:${E(o.phone)}"><i class="fa-solid fa-phone"></i> Call</a></div>
+    </div></td></tr>`;
+  }
+  function exportCsv(list){
+    const cell = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+    const rows = [["Order ref","Date","Name","Phone","Address","City","Delivery area","Items","Subtotal","Delivery","Total","Status"]]
+      .concat(list.map(o => [o.ref, new Date(o.created_at).toLocaleString("en-NG"), o.name, o.phone, o.address, o.city, o.area,
+        (o.items||[]).map(i => `${i.name}${i.color?" "+i.color:""}${i.size?" "+i.size:""} x${i.qty}`).join("; "), o.subtotal, o.delivery, o.total, o.status]));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(cell).join(",")).join("\n")], { type:"text/csv" }));
+    a.download = `xoxo-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  }
+
+  /* ---------- PRODUCTS ---------- */
+  const toRow = p => ({ id:p.id, name:p.name, cat:p.cat, price:p.price, was:p.was||null, tag:p.tag||null, description:p.desc||"",
+    sized:!!p.sized, shoe:p.sizes==="shoe", sold_out:!!p.out, hidden:false, img:p.img, hover:p.hover||null,
+    colors:(p.colors||[]).map(c => ({ key:c.key, img:c.img, out:!!c.out })), sort:p.id });
+  async function loadProducts(){
+    view.innerHTML = `<p>Loading products…</p>`;
+    try{ prods = await api("/rest/v1/products?select=*&order=sort.asc,id.asc"); drawProducts(); }
+    catch(err){ if(err.message !== "expired") view.innerHTML = `<div class="note">Couldn't load products: ${E(err.message)}.<br>Make sure you ran <b>supabase-products.sql</b> in Supabase.</div>`; }
+  }
+  function drawProducts(){
+    if(!prods.length){
+      view.innerHTML = `<div class="sform"><h2 style="margin:0">Set up your products</h2>
+        <p>The shop currently shows the ${BUILTIN_PRODUCTS.length} products built into the website. Copy them into the database once, and you can then change names, prices, photos, colours and stock here.</p>
+        <button class="btn" id="imp"><i class="fa-solid fa-cloud-arrow-up"></i> Copy the ${BUILTIN_PRODUCTS.length} products into the database</button></div>`;
+      document.getElementById("imp").onclick = async e => {
+        e.target.disabled = true; e.target.textContent = "Copying…";
+        try{ await api("/rest/v1/products", { method:"POST", headers:{ Prefer:"return=minimal" }, body: JSON.stringify(BUILTIN_PRODUCTS.map(fromBuiltin).map(toRow)) });
+          toast("Products copied. You can edit them now."); loadProducts(); }
+        catch(err){ e.target.disabled = false; e.target.textContent = "Try again"; if(err.message !== "expired") toast("Couldn't copy: " + err.message); }
+      };
+      return;
+    }
+    const ql = pq.toLowerCase();
+    const list = prods.filter(p => (pcat === "all" || p.cat === pcat) && (!ql || p.name.toLowerCase().includes(ql)));
+    view.innerHTML = `
+      <div class="stats">
+        <div class="stat"><span>Products</span><b>${prods.length}</b></div>
+        <div class="stat"><span>On the shop</span><b>${prods.filter(p=>!p.hidden).length}</b></div>
+        <div class="stat"><span>Sold out</span><b>${prods.filter(p=>p.sold_out).length}</b></div>
+        <div class="stat"><span>On sale</span><b>${prods.filter(p=>p.was).length}</b></div>
+      </div>
+      <div class="tools">
+        <input id="pq" placeholder="Search products" value="${E(pq)}">
+        <select id="pc"><option value="all">All categories</option>${Object.entries(CATS).map(([k,l])=>`<option value="${k}"${pcat===k?" selected":""}>${l}</option>`).join("")}</select>
+        <button class="btn" id="add"><i class="fa-solid fa-plus"></i> Add product</button>
+      </div>
+      <div class="tbl"><table><thead><tr><th></th><th>Product</th><th class="hide-m">Category</th><th>Price</th><th class="hide-m">Colours</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map(p => `<tr><td><img class="thumb" src="${E(p.img)}" alt=""></td><td><b>${E(p.name)}</b>${p.tag?`<br><small>${E(p.tag)}</small>`:""}</td>
+        <td class="hide-m">${E(CATS[p.cat]||p.cat)}</td><td>${p.was?`<s class="tag-off">${N(p.was)}</s><br>`:""}${N(p.price)}</td>
+        <td class="hide-m">${(p.colors||[]).map(c=>`<span title="${E(colorInfo(c.key)[0])}" style="display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:3px;border:1px solid #ccc;background:${colorInfo(c.key)[1]}"></span>`).join("")}</td>
+        <td>${p.hidden?`<span class="pill s-cancelled">Hidden</span>`:p.sold_out?`<span class="pill s-new">Sold out</span>`:`<span class="pill s-paid">Live</span>`}</td>
+        <td><button class="mini" data-edit="${p.id}">Edit</button></td></tr>`).join("") || `<tr><td colspan="7" class="empty-adm">No products match.</td></tr>`}
+      </tbody></table></div>`;
+    const qi = document.getElementById("pq");
+    qi.oninput = e => { pq = e.target.value; const pos = e.target.selectionStart; drawProducts(); const n = document.getElementById("pq"); n.focus(); n.setSelectionRange(pos,pos); };
+    document.getElementById("pc").onchange = e => { pcat = e.target.value; drawProducts(); };
+    document.getElementById("add").onclick = () => editProduct(null);
+    view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editProduct(prods.find(p => String(p.id) === b.dataset.edit)));
+  }
+
+  function editProduct(p){
+    const isNew = !p;
+    const d = p ? JSON.parse(JSON.stringify(p)) : { id: Math.max(0, ...prods.map(x=>+x.id)) + 1, name:"", cat:"hoodies", price:"", was:null, tag:"New",
+      description:"", sized:true, shoe:false, sold_out:false, hidden:false, img:"", hover:null, colors:[{key:"black", img:"", out:false}], sort:0 };
+    if(isNew) d.sort = d.id;
+    if(!d.colors || !d.colors.length) d.colors = [{key:"black", img:d.img, out:false}];
+    let box = document.querySelector(".pform"); if(!box){ box = document.createElement("div"); box.className = "pform"; document.body.appendChild(box); }
+    box.hidden = false;
+    const colourOpts = sel => Object.entries(COLORS).map(([k,v]) => `<option value="${k}"${k===sel?" selected":""}>${v[0]}</option>`).join("");
+    function draw(){
+      box.innerHTML = `<form novalidate><button type="button" class="xbtn" data-close>×</button>
+        <h2>${isNew ? "Add product" : "Edit product"}</h2>
+        <label>Product name<input name="name" value="${E(d.name)}" required></label>
+        <div class="grid2">
+          <label>Category<select name="cat">${Object.entries(CATS).map(([k,l])=>`<option value="${k}"${d.cat===k?" selected":""}>${l}</option>`).join("")}</select></label>
+          <label>Label on the photo<select name="tag">${TAGS.map(t=>`<option value="${t}"${(d.tag||"")===t?" selected":""}>${t||"None"}</option>`).join("")}</select></label>
+          <label>Price (₦)<input name="price" type="number" min="0" step="100" value="${E(d.price)}" required></label>
+          <label>Old price (₦) <span class="hint">Only for a sale, shown crossed out</span><input name="was" type="number" min="0" step="100" value="${E(d.was||"")}"></label>
+        </div>
+        <label>Description<textarea name="description" rows="3">${E(d.description)}</textarea></label>
+        <div class="grid2">
+          <label>Sizes<select name="sizes"><option value="clothes"${d.sized&&!d.shoe?" selected":""}>Clothing (XS–5XL)</option><option value="shoe"${d.shoe?" selected":""}>Shoes (38–46)</option><option value="none"${!d.sized&&!d.shoe?" selected":""}>No sizes</option></select></label>
+          <div style="display:grid;gap:8px;align-content:end">
+            <label class="chk"><input type="checkbox" name="sold_out"${d.sold_out?" checked":""}> Sold out</label>
+            <label class="chk"><input type="checkbox" name="hidden"${d.hidden?" checked":""}> Hide from the shop</label></div>
+        </div>
+        <div><b>Colours and photos</b> <span class="hint">The first colour's photo is the main photo. Best photos are portrait or square.</span></div>
+        <div style="display:grid;gap:8px">${d.colors.map((c,i)=>`<div class="crow">
+            <img src="${E(c.img||"")}" alt="">
+            <select data-ck="${i}">${colourOpts(c.key)}</select>
+            <label class="mini" style="display:inline-block">${c.img?"Change photo":"Add photo"}<input type="file" accept="image/*" data-cf="${i}" hidden></label>
+            <label class="chk" style="font-size:13px"><input type="checkbox" data-co="${i}"${c.out?" checked":""}> Sold out</label>
+            ${d.colors.length>1?`<button type="button" class="mini red" data-cr="${i}">Remove</button>`:"<span></span>"}</div>`).join("")}
+          <button type="button" class="mini" data-cadd style="justify-self:start">+ Add another colour</button></div>
+        <div class="photoBox"><img src="${E(d.hover||"")}" alt="" ${d.hover?"":'style="opacity:.3"'}>
+          <div><b>Second photo</b> <span class="hint">(optional, shows when a shopper points at the product)</span><br>
+          <label class="mini" style="display:inline-block;margin-top:6px">${d.hover?"Change":"Add"} photo<input type="file" accept="image/*" data-hv hidden></label>
+          ${d.hover?`<button type="button" class="mini red" data-hvr>Remove</button>`:""}</div></div>
+        <div class="msg" id="pmsg"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" type="submit">${isNew?"Add product":"Save changes"}</button>
+          <button class="btn ghost" type="button" data-close>Cancel</button>
+          ${isNew?"":`<button class="mini red" type="button" data-del style="margin-left:auto">Delete product</button>`}</div>
+      </form>`;
+      const f = box.querySelector("form"), msg = box.querySelector("#pmsg");
+      const keep = () => { d.name = f.name.value; d.cat = f.cat.value; d.tag = f.tag.value; d.price = f.price.value; d.was = f.was.value;
+        d.description = f.description.value; d.sold_out = f.sold_out.checked; d.hidden = f.hidden.checked;
+        d.sized = f.sizes.value !== "none"; d.shoe = f.sizes.value === "shoe"; };
+      box.querySelectorAll("[data-close]").forEach(b => b.onclick = () => box.hidden = true);
+      box.querySelectorAll("[data-ck]").forEach(s => s.onchange = () => { d.colors[+s.dataset.ck].key = s.value; });
+      box.querySelectorAll("[data-co]").forEach(s => s.onchange = () => { d.colors[+s.dataset.co].out = s.checked; });
+      box.querySelectorAll("[data-cr]").forEach(b => b.onclick = () => { keep(); d.colors.splice(+b.dataset.cr,1); draw(); });
+      box.querySelector("[data-cadd]").onclick = () => { keep(); d.colors.push({key:"black", img:"", out:false}); draw(); };
+      box.querySelectorAll("[data-cf]").forEach(inp => inp.onchange = async () => {
+        if(!inp.files[0]) return; keep(); msg.textContent = "Uploading photo…";
+        try{ d.colors[+inp.dataset.cf].img = await upload(inp.files[0]); draw(); }
+        catch(err){ msg.textContent = "Couldn't upload: " + err.message; } });
+      const hv = box.querySelector("[data-hv]");
+      hv.onchange = async () => { if(!hv.files[0]) return; keep(); msg.textContent = "Uploading photo…";
+        try{ d.hover = await upload(hv.files[0]); draw(); } catch(err){ msg.textContent = "Couldn't upload: " + err.message; } };
+      const hvr = box.querySelector("[data-hvr]"); if(hvr) hvr.onclick = () => { keep(); d.hover = null; draw(); };
+      const del = box.querySelector("[data-del]");
+      if(del) del.onclick = async () => {
+        if(!confirm(`Delete "${d.name}" from the shop? This can't be undone. (To remove it for now, tick "Hide from the shop" instead.)`)) return;
+        try{ await api(`/rest/v1/products?id=eq.${d.id}`, { method:"DELETE", headers:{ Prefer:"return=minimal" } });
+          box.hidden = true; toast("Product deleted."); loadProducts(); }
+        catch(err){ if(err.message !== "expired") msg.textContent = "Couldn't delete: " + err.message; } };
+      f.onsubmit = async e => {
+        e.preventDefault(); keep();
+        if(!d.name.trim()) return msg.textContent = "Please enter the product name.";
+        if(!(+d.price > 0)) return msg.textContent = "Please enter a price.";
+        if(!d.colors[0].img) return msg.textContent = "Please add a photo for the first colour.";
+        if(d.colors.some(c => !c.img)) return msg.textContent = "Every colour needs a photo, or remove the colour.";
+        const keys = d.colors.map(c=>c.key); if(new Set(keys).size !== keys.length) return msg.textContent = "Each colour can only be listed once.";
+        const row = { id:+d.id, name:d.name.trim(), cat:d.cat, price:Math.round(+d.price), was:+d.was>0?Math.round(+d.was):null, tag:d.tag||null,
+          description:d.description.trim(), sized:d.sized, shoe:d.shoe, sold_out:d.sold_out, hidden:d.hidden,
+          img:d.colors[0].img, hover:d.hover||null, colors:d.colors, sort:+d.sort||+d.id, updated_at:new Date().toISOString() };
+        msg.textContent = "Saving…";
+        try{
+          if(isNew) await api("/rest/v1/products", { method:"POST", headers:{ Prefer:"return=minimal" }, body: JSON.stringify(row) });
+          else await api(`/rest/v1/products?id=eq.${row.id}`, { method:"PATCH", headers:{ Prefer:"return=minimal" }, body: JSON.stringify(row) });
+          box.hidden = true; toast(isNew ? "Product added to the shop." : "Changes saved. The shop shows them now."); loadProducts();
+        }catch(err){ if(err.message !== "expired") msg.textContent = "Couldn't save: " + err.message; }
+      };
+    }
+    draw();
+  }
+
+  /* ---------- SETTINGS ---------- */
+  async function loadSettings(){
+    view.innerHTML = `<p>Loading settings…</p>`;
+    let cur = { ...SETTINGS };
+    try{ const r = await api("/rest/v1/settings?select=value&key=eq.site"); if(r && r[0]) cur = { ...cur, ...r[0].value }; }
+    catch(err){ if(err.message === "expired") return; view.innerHTML = `<div class="note">Couldn't load settings: ${E(err.message)}.<br>Make sure you ran <b>supabase-products.sql</b> in Supabase.</div>`; return; }
+    view.innerHTML = `<form class="sform" novalidate><h2 style="margin:0">Shop settings</h2>
+      <div class="grid2">
+        <label>Delivery fee in Benin City (₦)<input name="feeBenin" type="number" min="0" step="100" value="${E(cur.feeBenin)}"></label>
+        <label>Delivery fee outside Benin City (₦)<input name="feeOther" type="number" min="0" step="100" value="${E(cur.feeOther)}"></label>
+      </div>
+      <label>WhatsApp number for orders <span class="hint">Nigerian format, e.g. 0701 522 5623</span><input name="wa" value="${E(cur.whatsappDisplay)}"></label>
+      <label>Top banner message <span class="hint">Leave empty to show the delivery fees</span><input name="ann" value="${E(cur.announcement||"")}" placeholder="e.g. Christmas sale: 20% off all hoodies"></label>
+      <div class="msg" id="smsg"></div>
+      <button class="btn" type="submit" style="justify-self:start">Save settings</button>
+      <p class="hint">Changes show on the shop's top banner, footer, cart and checkout. The FAQ, Terms and Privacy pages are fixed text.</p></form>`;
+    const f = view.querySelector("form"), m = document.getElementById("smsg");
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const digits = f.wa.value.replace(/\D/g,""), intl = digits.startsWith("234") ? digits : digits.replace(/^0/,"234");
+      if(intl.length < 13) return m.textContent = "Please enter a full WhatsApp number.";
+      const value = { feeBenin:Math.round(+f.feeBenin.value||0), feeOther:Math.round(+f.feeOther.value||0), whatsapp:intl,
+        whatsappDisplay:f.wa.value.trim(), announcement:f.ann.value.trim() };
+      m.textContent = "Saving…";
+      try{ await api("/rest/v1/settings?on_conflict=key", { method:"POST", headers:{ Prefer:"resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({ key:"site", value, updated_at:new Date().toISOString() }) });
+        m.textContent = ""; toast("Settings saved. The shop shows them now."); }
+      catch(err){ if(err.message !== "expired") m.textContent = "Couldn't save: " + err.message; }
+    };
+  }
+
+  session && ready ? start() : showLogin();
+})();
+</script>
+</body>
+</html>

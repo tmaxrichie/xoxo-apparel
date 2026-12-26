@@ -104,9 +104,10 @@ mark{background:#f6e3b8;color:inherit}
 </div></main>
 
 <footer id="foot"></footer>
+<script src="js/config.js"></script>
 <script src="js/main.js"></script>
 <script>
-{
+onReady(() => {
   shell("Help");
   const q = document.getElementById("faqSearch"), none = document.getElementById("noRes");
   q.addEventListener("input", () => {
@@ -123,7 +124,7 @@ mark{background:#f6e3b8;color:inherit}
   });
   const open = () => { const el = location.hash && document.querySelector(location.hash); if(el && el.tagName==="SECTION"){ const d = el.querySelector("details"); if(d) d.open = true; } };
   window.addEventListener("hashchange", open); open();
-}
+});
 </script>
 </body>
 </html>
