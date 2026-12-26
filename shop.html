@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop · XOXO Apparel</title>
+<meta name="description" content="Unisex streetwear from XOXO Apparel: heavyweight hoodies, tees, cargo pants, bags and gift bundles.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XOXO Apparel">
+<meta property="og:title" content="Shop · XOXO Apparel">
+<meta property="og:description" content="Unisex streetwear from XOXO Apparel: heavyweight hoodies, tees, cargo pants, bags and gift bundles.">
+<meta property="og:url" content="https://xoxo-apparel.netlify.app/shop.html">
+<meta property="og:image" content="https://xoxo-apparel.netlify.app/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shop · XOXO Apparel">
+<meta name="twitter:description" content="Unisex streetwear from XOXO Apparel: heavyweight hoodies, tees, cargo pants, bags and gift bundles.">
+<meta name="twitter:image" content="https://xoxo-apparel.netlify.app/img/og.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:22px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.filters button{min-height:40px;padding:0 16px;border:1px solid #cfd8d1;border-radius:999px;background:#fff;cursor:pointer;font-weight:500;font-size:14px}
+.filters button.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.filters button:hover{border-color:var(--forest)}
+#total{color:var(--mute);font-size:14px;margin:0}
+.sortl{font-size:14px;color:var(--mute)}
+.sortl select{min-height:40px;padding:0 12px;border:1px solid #cfd8d1;border-radius:999px;background:#fff;font-size:14px;margin-left:6px;color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+
+<div class="wash">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / Shop</div>
+    <h1>Shop All</h1>
+    <div class="filters" id="filters"></div>
+    <div class="tools">
+      <p id="total"></p>
+      <label class="sortl">Sort by:<select id="sort">
+        <option value="new">Newest</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+      </select></label>
+    </div>
+  </div>
+</div>
+<section style="padding-top:10px">
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<footer id="foot"></footer>
+
+<script src="js/main.js"></script>
+<script>
+{
+  shell("Shop");
+  const filters = document.getElementById("filters"), grid = document.getElementById("grid"), sort = document.getElementById("sort");
+  const all = [["all","All"], ["new","New in"], ...Object.entries(CATS), ["sale","On sale"]];
+  const ok = h => CATS[h] || h==="sale" || h==="new";
+  function current(){ const h = location.hash.slice(1); return ok(h) ? h : "all"; }
+  function render(){
+    const cat = current();
+    filters.innerHTML = all.map(([k,v])=>`<button data-k="${k}" class="${k===cat?"on":""}">${v}</button>`).join("");
+    let list = PRODUCTS.filter(p => cat==="all" || p.cat===cat || (cat==="sale" && p.was) || (cat==="new" && /new|limited|hot/i.test(p.tag||"")));
+    if(sort.value==="low") list = [...list].sort((a,b)=>a.price-b.price);
+    if(sort.value==="high") list = [...list].sort((a,b)=>b.price-a.price);
+    document.getElementById("total").textContent = list.length ? `Showing 1–${list.length} of ${list.length} products` : "No products here yet";
+    grid.innerHTML = list.map(card).join("");
+  }
+  filters.addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return;
+    location.hash = b.dataset.k === "all" ? "" : b.dataset.k;
+    render();
+  });
+  sort.addEventListener("change", render);
+  window.addEventListener("hashchange", render);
+  render();
+}
+</script>
+</body>
+</html>
