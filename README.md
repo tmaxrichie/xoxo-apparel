@@ -114,5 +114,4 @@ Products, prices, shop settings and orders are stored in a **database (Supabase)
 
 ## 8. Planned next stage
 
-- Customer accounts
 - Online card payment (Paystack or Flutterwave)
